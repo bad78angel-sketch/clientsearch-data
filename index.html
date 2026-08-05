@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#1565C0"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <title>Client Search — DCUY</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="icon" href="icon.png"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      background: #1565C0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    .header {
+      background: #0D47A1;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .header-icon {
+      font-size: 28px;
+    }
+    .header-title {
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .header-sub {
+      color: #A5D6A7;
+      font-size: 12px;
+    }
+
+    /* MAIN */
+    .main {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* SEARCH BOX */
+    .search-box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .search-label {
+      color: #1565C0;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .search-input-row {
+      display: flex;
+      gap: 8px;
+    }
+    #searchInput {
+      flex: 1;
+      border: 2px solid #E3F2FD;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    #searchInput:focus {
+      border-color: #1565C0;
+    }
+    #searchInput::placeholder {
+      color: #90A4AE;
+      font-size: 13px;
+    }
+    .btn-search {
+      background: #2E7D32;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-clear {
+      background: #0D47A1;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    /* STATUS BAR */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-text {
+      color: #A5D6A7;
+      font-size: 13px;
+      font-style: italic;
+      flex: 1;
+    }
+    .badge {
+      background: #2E7D32;
+      color: #fff;
+      border-radius: 12px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* LOADING */
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 40px 0;
+      color: #fff;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(255,255,255,0.3);
+      border-top-color: #A5D6A7;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* RESULTS */
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .client-card {
+      background: #263238;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      animation: slideIn 0.2s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .client-name {
+      color: #A5D6A7;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 8px;
+    }
+
+    .client-field {
+      display: flex;
+      align-items: center;
+      padding: 4px 0;
+      gap: 6px;
+    }
+    .field-label {
+      color: #90A4AE;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      min-width: 100px;
+    }
+    .field-value {
+      color: #fff;
+      font-size: 13px;
+      flex: 1;
+    }
+    .field-value.highlight {
+      color: #FFD54F;
+      font-weight: 600;
+    }
+
+    /* PHONE ROW */
+    .phone-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+    }
+    .phone-info {
+      flex: 1;
+    }
+    .btn-call {
+      background: #2E7D32;
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      text-decoration: none;
+    }
+    .btn-call:active {
+      transform: scale(0.95);
+      background: #1B5E20;
+    }
+
+    /* CARD ACTIONS */
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 10px;
+    }
+    .btn-copy-all {
+      flex: 1;
+      background: #0D47A1;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-copy-all:active {
+      background: #1565C0;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #263238;
+      color: #A5D6A7;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      transition: transform 0.3s ease;
+      z-index: 1000;
+      white-space: nowrap;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: rgba(255,255,255,0.6);
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-text { font-size: 15px; }
+
+    /* FOOTER */
+    .footer {
+      text-align: center;
+      color: #A5D6A7;
+      font-size: 11px;
+      padding: 12px;
+      opacity: 0.7;
+    }
+
+    /* STATUS BADGE chargement */
+    .db-status {
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 6px 12px;
+      color: #A5D6A7;
+      font-size: 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-icon">⚡</div>
+  <div>
+    <div class="header-title">Client Search</div>
+    <div class="header-sub">DCUY — DVC Yaoundé Est</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SEARCH BOX -->
+  <div class="search-box">
+    <div class="search-label">🔍 Rechercher un client</div>
+    <div class="search-input-row">
+      <input id="searchInput" type="text"
+        placeholder="N° compteur, service, nom, réf..."
+        autocomplete="off" autocorrect="off" spellcheck="false"/>
+      <button class="btn-search" onclick="doSearch()">OK</button>
+    </div>
+    <button class="btn-clear" onclick="clearSearch()">✕ Effacer / Nouvelle recherche</button>
+  </div>
+
+  <!-- STATUS -->
+  <div class="status-bar">
+    <span class="status-text" id="statusText">Chargement des données...</span>
+    <span class="badge" id="badgeCount" style="display:none"></span>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading" id="loadingDiv">
+    <div class="spinner"></div>
+    <div>Chargement en cours...</div>
+    <div id="loadProgress" style="font-size:12px;opacity:0.7"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-list" id="resultsList"></div>
+
+  <!-- EMPTY STATE -->
+  <div class="empty-state" id="emptyState" style="display:none">
+    <div class="empty-icon">🔍</div>
+    <div class="empty-text">Aucun client trouvé.<br/>Vérifiez le critère de recherche.</div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">© 2026 bricengrang2026</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  let clients = [];
+  let searchTimer = null;
+
+  // ── CHARGEMENT CSV ──────────────────────────────────────────────
+  async function loadCsv() {
+    try {
+      document.getElementById('loadingDiv').style.display = 'flex';
+      document.getElementById('statusText').textContent = 'Chargement des données...';
+
+      const response = await fetch('clients.csv');
+      if (!response.ok) throw new Error('Fichier introuvable');
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+      let lineCount = 0;
+      let firstLine = true;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop(); // garder la ligne incomplète
+
+        for (const raw of lines) {
+          const line = raw.replace(/\uFEFF/g, '').trim();
+          if (!line) continue;
+          if (firstLine) { firstLine = false; continue; } // ignorer l'en-tête
+
+          let l = line;
+          if (l.endsWith('.')) l = l.slice(0, -1).trim();
+          l = l.replace(/\u0000/g, '').replace(/\r/g, '');
+
+          const parts = l.split(';');
+          if (parts.length >= 9) {
+            clients.push({
+              agence:    parts[0].trim(),
+              meter:     parts[1].trim(),
+              service:   parts[2].trim(),
+              names:     parts[3].trim(),
+              supply:    parts[4].trim(),
+              status:    parts[5].trim(),
+              itin:      parts[6].trim(),
+              phone:     parts[7].trim(),
+              agent:     parts[8].trim(),
+            });
+            lineCount++;
+          }
+        }
+
+        if (lineCount % 10000 === 0 && lineCount > 0) {
+          document.getElementById('loadProgress').textContent =
+            lineCount.toLocaleString() + ' clients chargés...';
+          await new Promise(r => setTimeout(r, 0)); // laisser respirer l'UI
+        }
+      }
+
+      document.getElementById('loadingDiv').style.display = 'none';
+      document.getElementById('statusText').textContent =
+        clients.length.toLocaleString() + ' clients disponibles';
+      document.getElementById('searchInput').focus();
+
+    } catch (err) {
+      document.getElementById('loadingDiv').style.display = 'none';
+      document.getElementById('statusText').textContent =
+        '⚠️ Erreur : ' + err.message;
+    }
+  }
+
+  // ── RECHERCHE ───────────────────────────────────────────────────
+  function doSearch() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    if (!q) { showToast('Saisissez un critère de recherche'); return; }
+    if (q.length < 2) { showToast('Minimum 2 caractères'); return; }
+
+    const results = clients.filter(c =>
+      c.meter.toLowerCase().includes(q)   ||
+      c.service.toLowerCase().includes(q) ||
+      c.names.toLowerCase().includes(q)   ||
+      c.supply.toLowerCase().includes(q)
+    );
+
+    displayResults(results, q);
+  }
+
+  // Recherche en temps réel avec délai 400ms
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('searchInput').addEventListener('input', e => {
+      clearTimeout(searchTimer);
+      const q = e.target.value.trim();
+      if (q.length >= 3) {
+        searchTimer = setTimeout(doSearch, 400);
+      } else if (q.length === 0) {
+        clearResults();
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') doSearch();
+    });
+  });
+
+  // ── AFFICHAGE ───────────────────────────────────────────────────
+  function displayResults(results, query) {
+    const list = document.getElementById('resultsList');
+    const empty = document.getElementById('emptyState');
+    const badge = document.getElementById('badgeCount');
+
+    list.innerHTML = '';
+
+    if (results.length === 0) {
+      empty.style.display = 'block';
+      badge.style.display = 'none';
+      document.getElementById('statusText').textContent = 'Aucun client trouvé.';
+      return;
+    }
+
+    empty.style.display = 'none';
+    badge.textContent = results.length.toLocaleString() + ' résultat(s)';
+    badge.style.display = 'inline';
+    document.getElementById('statusText').textContent = 'Résultats pour : ' + query;
+
+    // Limiter à 200 résultats pour les performances
+    const shown = results.slice(0, 200);
+    shown.forEach(c => list.appendChild(buildCard(c)));
+
+    if (results.length > 200) {
+      const more = document.createElement('div');
+      more.style.cssText = 'text-align:center;color:#A5D6A7;padding:12px;font-size:13px;';
+      more.textContent = '⚠️ ' + (results.length - 200).toLocaleString() +
+        ' résultats supplémentaires — affinez la recherche';
+      list.appendChild(more);
+    }
+  }
+
+  function buildCard(c) {
+    const full = [
+      'AGENCE : '          + c.agence,
+      'N° COMPTEUR : '     + c.meter,
+      'N° SERVICE : '      + c.service,
+      'NOM : '             + c.names,
+      'RÉF. FOURNITURE : ' + c.supply,
+      'STATUT : '          + c.status,
+      'N° ITINÉRAIRE : '   + c.itin,
+      'TÉLÉPHONE : '       + c.phone,
+      'AGENT : '           + c.agent,
+    ].join('\n');
+
+    const card = document.createElement('div');
+    card.className = 'client-card';
+
+    // Nettoyer le numéro de téléphone
+    const rawPhone = c.phone.split(/[-\/,;]/)[0].trim().replace(/[^0-9+]/g, '');
+
+    card.innerHTML = `
+      <div class="client-name">👤 ${esc(c.names)}</div>
+
+      <div class="client-field">
+        <span class="field-label">Agence</span>
+        <span class="field-value">${esc(c.agence)}</span>
+      </div>
+      <div class="client-field">
+        <span class="field-label">N° Compteur</span>
+        <span class="field-value highlight">${esc(c.meter)}</span>
+      </div>
+      <div class="client-field">
+        <span class="field-label">N° Service</span>
+        <span class="field-value">${esc(c.service)}</span>
+      </div>
+      <div class="client-field">
+        <span class="field-label">Réf. Fourniture</span>
+        <span class="field-value">${esc(c.supply)}</span>
+      </div>
+      <div class="client-field">
+        <span class="field-label">Statut</span>
+        <span class="field-value" style="color:${c.status.toLowerCase().includes('active') && !c.status.toLowerCase().includes('in') ? '#A5D6A7' : '#EF9A9A'}">${esc(c.status)}</span>
+      </div>
+      <div class="client-field">
+        <span class="field-label">N° Itinéraire</span>
+        <span class="field-value">${esc(c.itin)}</span>
+      </div>
+
+      <div class="phone-row">
+        <div class="phone-info">
+          <div class="field-label">Téléphone</div>
+          <div class="field-value">${esc(c.phone)}</div>
+        </div>
+        ${rawPhone ? `<a class="btn-call" href="tel:${rawPhone}" title="Appeler">📞</a>` : ''}
+      </div>
+
+      <div class="client-field">
+        <span class="field-label">Agent</span>
+        <span class="field-value">${esc(c.agent)}</span>
+      </div>
+
+      <div class="card-actions">
+        <button class="btn-copy-all" onclick="copyText(${JSON.stringify(full)})">
+          📋 Copier toutes les infos
+        </button>
+      </div>
+    `;
+
+    // Clic sur la carte = copier tout
+    card.addEventListener('click', e => {
+      if (e.target.classList.contains('btn-copy-all')) return;
+      if (e.target.classList.contains('btn-call')) return;
+      copyText(full);
+    });
+
+    return card;
+  }
+
+  // ── UTILITAIRES ─────────────────────────────────────────────────
+  function esc(str) {
+    return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => showToast('Copié ✓'));
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Copié ✓');
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    clearResults();
+    document.getElementById('searchInput').focus();
+  }
+
+  function clearResults() {
+    document.getElementById('resultsList').innerHTML = '';
+    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('badgeCount').style.display = 'none';
+    document.getElementById('statusText').textContent =
+      clients.length > 0
+        ? clients.length.toLocaleString() + ' clients disponibles'
+        : 'Chargement...';
+  }
+
+  // Démarrer le chargement
+  loadCsv();
+</script>
+
+</body>
+</html>
